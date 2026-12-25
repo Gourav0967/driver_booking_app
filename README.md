@@ -4,19 +4,28 @@ This is an Android app for booking a driver and following the trip on a map. Gue
 
 Both roles use the same Flutter app. The API runs separately using FastAPI and stores bookings, drivers and location updates in Cloud Firestore.
 
+[Flutter app](https://github.com/Gourav0967/driver_booking_app) · [FastAPI backend](https://github.com/Gourav0967/driver_booking_app_backend)
+
 ## Local setup
 
 I had limited time to complete the assignment, so I haven’t deployed the backend to a public server. To try the app, run the FastAPI backend on your computer and keep it running during the demo. You’ll need an internet connection for Firestore and Google Maps.
 
-You’ll need both the backend and Flutter projects. Use one terminal for each.
+Clone both projects into the same parent folder. Skip any repository you already have.
+
+```sh
+git clone https://github.com/Gourav0967/driver_booking_app.git
+git clone https://github.com/Gourav0967/driver_booking_app_backend.git
+```
+
+Open one terminal in `driver_booking_app_backend` for the API and another in `driver_booking_app` for Flutter.
 
 ### 1. Start the backend
 
 Start in the **backend folder**, where you'll find `requirements.txt`, `app/` and `scripts/`. The commands below are for macOS or Linux. I used Python 3.14.
 
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv venv
+source venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
@@ -96,11 +105,11 @@ Use two phones or emulators so you can watch the guest map while updating the tr
 | Amit Patil | `+919000000002` | MH12CD5678 |
 
 1. On the first device, choose **Continue as Guest**. Enter your name and phone number, pick both locations and choose a pickup time.
-2. Confirm the booking. The app shows the booking reference, tracking token and assigned driver. Tap **Track my driver**. To reopen the trip later, choose **Track a booking** on the home screen and paste the token.
+2. Confirm the booking. The app shows the booking reference, tracking token and assigned driver. Tap **Track my driver** on the confirmation screen. Keep the map open while you try the driver steps. To look up a different booking from this screen, tap **Change token**, paste the other booking’s token and tap **Track my driver**.
 3. On the second device, choose **Continue as Driver**. Use the assigned driver's number, including `+91`, and request an OTP. The demo backend uses `123456` and prints it in the server terminal. It doesn't send an SMS.
 4. Open the assigned trip, tap **Start journey to pickup** and allow location access. On an emulator, change the GPS position under **Extended controls → Location** to simulate movement.
 5. Watch the guest map. The driver app sends a location about every 10 seconds. The guest app checks for updates every 7 seconds, so the marker may take a few seconds to move.
-6. Tap **Navigate to pickup** under the map to open Google Maps directions. After you mark arrival, the button changes to **Navigate to drop**.
+6. Tap **Navigate to pickup** under the map to open Google Maps directions. Return to the driver app and tap **Mark arrived at pickup**. The navigation button now reads **Navigate to drop**.
 7. After arrival, start the trip and complete it. Check that the guest sees **Completed** and the driver stops sharing their location.
 
 ## API
@@ -125,10 +134,11 @@ Run all Flutter tests from the Flutter folder.
 flutter test
 ```
 
-These tests cover booking validation, booking API fields, driver status transitions, invalid tokens, missing GPS data, network interruptions and stopping updates when a trip ends. They use simulated responses. Use the two-device walkthrough above to check the live API and map.
+The 13 tests cover booking validation, API field mapping, trip status changes, Google Maps destinations and guest tracking. The tracking tests simulate missing GPS data and network errors, and check that polling stops when the trip ends. Use the two-device walkthrough above to check the live API and map.
 
 ## Known limitations
 
+- Guest tracking opens from the booking confirmation. There’s no shortcut on the home screen to enter a saved token after restarting the app.
 - Keep the driver app open during the demo. GPS sharing may pause in the background and doesn't automatically resume after an app restart.
 - The fixed OTP is for local testing only.
 - Backend tests are pending.
