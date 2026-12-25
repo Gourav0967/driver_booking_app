@@ -4,7 +4,13 @@ This is an Android app for booking a driver and following the trip on a map. Gue
 
 Both roles use the same Flutter app. The API runs separately using FastAPI and stores bookings, drivers and location updates in Cloud Firestore.
 
-## Run the backend
+## Local setup
+
+I had limited time to complete the assignment, so I haven’t deployed the backend to a public server. To try the app, run the FastAPI backend on your computer and keep it running during the demo. You’ll need an internet connection for Firestore and Google Maps.
+
+You’ll need both the backend and Flutter projects. Use one terminal for each.
+
+### 1. Start the backend
 
 Start in the **backend folder**, where you'll find `requirements.txt`, `app/` and `scripts/`. The commands below are for macOS or Linux. I used Python 3.14.
 
@@ -37,26 +43,48 @@ The seed script skips existing drivers. Running it again won't free a driver who
 
 Open the [health check](http://localhost:8000/health) to confirm the server is running. You can also try the endpoints in [Swagger](http://localhost:8000/docs). Leave this terminal open to see the OTP when a driver signs in.
 
-## Run the Android app
+### 2. Set up the Flutter app
 
 Open a second terminal in the **Flutter folder**, where you'll find `pubspec.yaml`. I used Flutter 3.50.4 with Dart 3.14.4.
 
 1. Enable Maps SDK for Android, Places API (New) and Geocoding API in your Google Cloud project.
 2. In `android/app/src/main/AndroidManifest.xml`, replace the value of `com.google.android.geo.API_KEY` with your Android Maps key.
-3. Start an Android emulator with Google Play services. Pass the key for the location picker through `MAPS_API_KEY` when you run the app.
+3. Run `flutter pub get` in the Flutter folder. Replace `YOUR_PICKER_KEY` in the commands below with your location picker API key.
+
+### 3. Choose how to run the app
+
+#### Android emulator
+
+Start an emulator with Google Play services and run the following command in the Flutter terminal.
 
 ```sh
-flutter pub get
 flutter run --dart-define=MAPS_API_KEY=YOUR_PICKER_KEY
 ```
 
-The app uses `http://10.0.2.2:8000` by default. This points to the computer running the Android emulator.
+The default API address, `http://10.0.2.2:8000`, points to the computer running the Android emulator.
 
-**Using a physical phone?** Connect the phone and computer to the same trusted Wi-Fi network. Restart the API with `python -m uvicorn app.main:app --host 0.0.0.0 --port 8000`. Replace the example IP below with your computer's local IP address.
+#### Physical Android phone over Wi-Fi
 
-```sh
-flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000 --dart-define=MAPS_API_KEY=YOUR_PICKER_KEY
-```
+1. Connect the phone and computer to the same trusted Wi-Fi network.
+2. In the backend terminal, stop the server with Ctrl+C and restart it with the command below so the phone can reach it.
+
+   ```sh
+   python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```
+
+3. Find your computer’s Wi-Fi IP address. On macOS, check **System Settings → Wi-Fi → Details → TCP/IP**. On Linux, run `hostname -I` and use the Wi-Fi address.
+4. Open `http://192.168.1.20:8000/health` in the phone’s browser, replacing `192.168.1.20` with your computer’s IP. You should see `{"status":"Healthy"}`. If it doesn’t load, check that the firewall allows connections to port 8000 from your local network.
+5. In the Flutter terminal, build the APK with the same IP address.
+
+   ```sh
+   flutter build apk --release \
+     --dart-define=API_BASE_URL=http://192.168.1.20:8000 \
+     --dart-define=MAPS_API_KEY=YOUR_PICKER_KEY
+   ```
+
+6. Copy `build/app/outputs/flutter-apk/app-release.apk` to the phone and install it. Keep the computer awake and the backend running.
+
+The API address is saved in the APK when you build it. If you’re using a different computer or the Wi-Fi IP changes, rebuild and reinstall the APK with the new address.
 
 ## Try a trip
 
@@ -72,7 +100,8 @@ Use two phones or emulators so you can watch the guest map while updating the tr
 3. On the second device, choose **Continue as Driver**. Use the assigned driver's number, including `+91`, and request an OTP. The demo backend uses `123456` and prints it in the server terminal. It doesn't send an SMS.
 4. Open the assigned trip, tap **Start journey to pickup** and allow location access. On an emulator, change the GPS position under **Extended controls → Location** to simulate movement.
 5. Watch the guest map. The driver app sends a location about every 10 seconds. The guest app checks for updates every 7 seconds, so the marker may take a few seconds to move.
-6. Mark arrival, start the trip and complete it. Check that the guest sees **Completed** and the driver stops sharing their location.
+6. Tap **Navigate to pickup** under the map to open Google Maps directions. After you mark arrival, the button changes to **Navigate to drop**.
+7. After arrival, start the trip and complete it. Check that the guest sees **Completed** and the driver stops sharing their location.
 
 ## API
 
@@ -88,27 +117,18 @@ Use two phones or emulators so you can watch the guest map while updating the tr
 
 Driver trip requests use a bearer token. Guests only need the tracking token, so share it only with someone who should be able to see the trip.
 
-## Tests and APK
+## Tests
 
-Run the tracking tests from the Flutter folder.
-
-```sh
-flutter test test/tracking_test.dart
-```
-
-These tests cover invalid tokens, missing GPS data, network interruptions and stopping updates when a trip ends. They use simulated responses. Use the two-device walkthrough above to check the live API and map.
-
-To build a release APK, replace the example URL with an API address the target phone can reach.
+Run all Flutter tests from the Flutter folder.
 
 ```sh
-flutter build apk --release --dart-define=API_BASE_URL=https://your-api.example.com --dart-define=MAPS_API_KEY=YOUR_PICKER_KEY
+flutter test
 ```
 
-The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
+These tests cover booking validation, booking API fields, driver status transitions, invalid tokens, missing GPS data, network interruptions and stopping updates when a trip ends. They use simulated responses. Use the two-device walkthrough above to check the live API and map.
 
 ## Known limitations
 
 - Keep the driver app open during the demo. GPS sharing may pause in the background and doesn't automatically resume after an app restart.
-- The trip screen shows an embedded map. Opening directions in Google Maps is still pending.
 - The fixed OTP is for local testing only.
-- The original Flutter counter test still references `MyApp`, so the full test suite fails to compile. Backend tests are also pending.
+- Backend tests are pending.

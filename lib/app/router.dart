@@ -53,25 +53,28 @@ class HomeScreen extends StatelessWidget {
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          spacing: 12,
           children: [
             const Text("Book a Driver", style: TextStyle(fontSize: 24)),
             const SizedBox(height: 24),
-            AppButton(
-              label: 'Continue as Guest',
-              onPressed: () {
-                context.go('/booking');
-              },
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: AppButton(
+                label: 'Continue as Guest',
+                onPressed: () {
+                  context.go('/booking');
+                },
+              ),
             ),
-            AppButton(
-              label: 'Track a booking',
-              type: AppButtonType.secondary,
-              onPressed: () => context.push('/track'),
-            ),
-            AppButton(
-              label: 'Continue as Driver',
-              onPressed: () {
-                context.go('/driver-login');
-              },
+           
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: AppButton(
+                label: 'Continue as Driver',
+                onPressed: () {
+                  context.go('/driver-login');
+                },
+              ),
             ),
           ],
         ),

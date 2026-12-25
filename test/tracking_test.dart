@@ -4,7 +4,7 @@ import 'package:driver_booking_app/features/tracking/presentation/tracking_contr
 import 'package:driver_booking_app/features/tracking/presentation/tracking_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 void main() {
   testWidgets('Token entry validates input and stops on missing booking', (
@@ -88,7 +88,7 @@ void main() {
       final provider = trackingProvider('abc');
       container.listen(provider, (_, _) {});
       TrackingState current() => container.read(provider).requireValue;
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1));
       expect(current().trip!.position, isNull);
       const interval = Duration(seconds: 7);
       await tester.pump(interval);

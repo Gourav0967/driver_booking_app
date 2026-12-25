@@ -1,3 +1,5 @@
+import '../../domain/trip_status.dart';
+import '../widgets/trip_navigation_button.dart';
 import 'package:driver_booking_app/features/driver/data/models/trip_response_model.dart';
 import 'package:driver_booking_app/features/driver/presentation/controllers/driver_location_controller.dart';
 import 'package:driver_booking_app/features/driver/presentation/controllers/trip_controller.dart';
@@ -22,13 +24,6 @@ class _DriverTripDetailsScreenState
     extends ConsumerState<DriverTripDetailsScreen> {
   bool _isUpdating = false;
 
-  static const Map<String, String> _nextStatuses = {
-    'driver_assigned': 'on_the_way',
-    'on_the_way': 'arrived_at_pickup',
-    'arrived_at_pickup': 'trip_started',
-    'trip_started': 'completed',
-  };
-
   static const Map<String, String> _actionLabels = {
     'driver_assigned': 'Start journey to pickup',
     'on_the_way': 'Mark arrived at pickup',
@@ -37,7 +32,7 @@ class _DriverTripDetailsScreenState
   };
 
   Future<void> _updateStatus(TripResponseModel trip) async {
-    final nextStatus = _nextStatuses[trip.status];
+    final nextStatus = nextTripStatuses[trip.status];
 
     if (nextStatus == null) return;
 
@@ -119,7 +114,7 @@ class _DriverTripDetailsScreenState
   Widget _buildDetails(BuildContext context, TripResponseModel trip) {
     final gpsState = ref.watch(driverLocationControllerProvider);
 
-    final nextStatus = _nextStatuses[trip.status];
+    final nextStatus = nextTripStatuses[trip.status];
     final isCompleted = trip.status == 'completed';
 
     return ListView(
@@ -188,6 +183,11 @@ class _DriverTripDetailsScreenState
 
         const SizedBox(height: 20),
         _TripMap(trip: trip, gpsState: gpsState),
+        TripNavigationButton(
+          status: trip.status,
+          pickup: trip.pickup,
+          drop: trip.drop,
+        ),
 
         const SizedBox(height: 20),
 

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-enum AppButtonType {
-  primary,
-  secondary,
-}
+import '../theme/app_colors.dart';
+
+enum AppButtonType { primary, secondary }
 
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -25,13 +24,39 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isPrimary = type == AppButtonType.primary;
 
+    final disabled = onPressed == null && !isLoading;
+    final style = ElevatedButton.styleFrom(
+      backgroundColor: isPrimary ? AppColors.primary : AppColors.surface,
+      foregroundColor: isPrimary ? Colors.white : AppColors.primary,
+      disabledBackgroundColor: isLoading && isPrimary
+          ? AppColors.primary
+          : AppColors.background,
+      disabledForegroundColor: AppColors.textSecondary,
+      elevation: isPrimary ? 2 : 0,
+      shadowColor: isPrimary
+          ? AppColors.primary.withValues(alpha: 0.35)
+          : Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      side: isPrimary
+          ? BorderSide.none
+          : BorderSide(
+              color: disabled
+                  ? AppColors.border
+                  : AppColors.primary.withValues(alpha: 0.5),
+              width: 1.3,
+            ),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+    );
+
     final child = isLoading
-        ? const SizedBox(
+        ? SizedBox(
             height: 20,
             width: 20,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: Colors.white,
+              color: isPrimary ? Colors.white : AppColors.primary,
+              semanticsLabel: label,
             ),
           )
         : Row(
@@ -39,10 +64,10 @@ class AppButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 18),
+                Icon(icon, size: 20),
                 const SizedBox(width: 8),
               ],
-              Text(label),
+              Flexible(child: Text(label, textAlign: TextAlign.center)),
             ],
           );
 
@@ -51,10 +76,12 @@ class AppButton extends StatelessWidget {
       height: 52,
       child: isPrimary
           ? ElevatedButton(
+              style: style,
               onPressed: isLoading ? null : onPressed,
               child: child,
             )
           : OutlinedButton(
+              style: style,
               onPressed: isLoading ? null : onPressed,
               child: child,
             ),

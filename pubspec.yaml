@@ -43,6 +43,7 @@ dependencies:
   geolocator: ^14.2.0
   intl: ^0.20.3
   map_location_picker: ^4.0.1
+  url_launcher: ^6.3.3
 dev_dependencies:
   flutter_test:
     sdk: flutter
